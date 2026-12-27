@@ -1,0 +1,13 @@
+CONFIG_TARGET_bcmbca=y
+CONFIG_TARGET_bcmbca_cortexa7_hwfpe=y
+CONFIG_TARGET_bcmbca_cortexa7_hwfpe_DEVICE_asus_rt-ax3000=y
+CONFIG_TARGET_ROOTFS_INITRAMFS=y
+CONFIG_PACKAGE_block-mount=y
+CONFIG_PACKAGE_ethtool=y
+CONFIG_PACKAGE_iw=y
+CONFIG_PACKAGE_iperf3=y
+CONFIG_PACKAGE_kmod-fs-ext4=y
+CONFIG_PACKAGE_kmod-fs-vfat=y
+CONFIG_PACKAGE_kmod-usb-storage=y
+CONFIG_PACKAGE_kmod-usb-storage-uas=y
+CONFIG_PACKAGE_luci=y

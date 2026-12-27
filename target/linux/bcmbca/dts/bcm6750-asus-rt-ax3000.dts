@@ -1,0 +1,270 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+/*
+ * ASUS RT-AX3000, the same board as the RT-AX58U (v1): BCM6750, 512 MiB of RAM,
+ * 256 MiB of parallel NAND, a BCM43684 for 5 GHz and the radio of the SoC for
+ * 2.4 GHz.
+ *
+ * From the board table 96750REF4 (boardparms_63178.c) in ASUS's GPL code and the
+ * boot log of a router. Not tried on one yet, so nothing here may write to the
+ * flash.
+ */
+
+/dts-v1/;
+
+#include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/input/input.h>
+
+#include "bcm6750.dtsi"
+
+/ {
+	model = "ASUS RT-AX3000";
+	compatible = "asus,rt-ax3000", "brcm,bcm6750", "brcm,bcm63178", "brcm,bcmbca";
+
+	aliases {
+		serial0 = &uart0;
+		ethernet0 = &sysport0;
+		led-boot = &led_power;
+		led-failsafe = &led_power;
+		led-running = &led_power;
+		led-upgrade = &led_power;
+	};
+
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x20000000>;
+	};
+
+	keys {
+		compatible = "gpio-keys-polled";
+		poll-interval = <20>;
+
+		button-reset {
+			label = "reset";
+			linux,code = <KEY_RESTART>;
+			gpios = <&gpio0 0 GPIO_ACTIVE_LOW>;
+		};
+
+		button-wps {
+			label = "wps";
+			linux,code = <KEY_WPS_BUTTON>;
+			gpios = <&gpio0 1 GPIO_ACTIVE_LOW>;
+		};
+	};
+
+	/* This pin is a GPIO, the other LEDs are on the LED controller */
+	gpio-leds {
+		compatible = "gpio-leds";
+
+		led-wlan2g {
+			label = "wlan2g";
+			gpios = <&gpio0 31 GPIO_ACTIVE_LOW>;
+		};
+	};
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&gpio0 {
+	status = "okay";
+};
+
+/* GPIOs 64 to 95: 83 is the overcurrent signal of the USB port, 84 its power */
+&gpio2 {
+	status = "okay";
+};
+
+/* reg is the channel of the LED controller, not the pin (pinmux_table_63178.c) */
+&leds {
+	compatible = "brcm,bcm63178-leds";
+	reg = <0x3000 0x444>;
+	status = "okay";
+
+	led@f {
+		reg = <15>;	/* GPIO 24 */
+		label = "lan4";
+		active-low;
+	};
+
+	led@10 {
+		reg = <16>;	/* GPIO 25 */
+		label = "lan3";
+		active-low;
+	};
+
+	led@11 {
+		reg = <17>;	/* GPIO 29 */
+		label = "lan2";
+		active-low;
+	};
+
+	led@12 {
+		reg = <18>;	/* GPIO 10 */
+		label = "lan1";
+		active-low;
+	};
+
+	led@13 {
+		reg = <19>;	/* GPIO 21 */
+		label = "wan:white";
+		active-low;
+	};
+
+	led_power: led@1a {
+		reg = <26>;	/* GPIO 23 */
+		label = "power";
+		active-low;
+		default-state = "on";
+	};
+
+	led@1b {
+		reg = <27>;	/* GPIO 30 */
+		label = "wan:red";
+		active-low;
+	};
+};
+
+&sysport0 {
+	nvmem-cells = <&base_mac_addr>;
+	nvmem-cell-names = "mac-address";
+	status = "okay";
+};
+
+&sf2_mdio {
+	status = "okay";
+};
+
+&sf2 {
+	status = "okay";
+};
+
+&sf2_port0 {
+	label = "lan4";
+};
+
+&sf2_port1 {
+	label = "lan3";
+};
+
+&sf2_port2 {
+	label = "lan2";
+};
+
+&sf2_port3 {
+	label = "lan1";
+};
+
+&sf2_port4 {
+	label = "wan";
+};
+
+/* BCM43684, the 5 GHz radio */
+&pcie0 {
+	dma-ranges = <0x02000000 0x0 0x00000000 0x00000000 0x0 0x20000000>;
+	brcm,clkreq-mode = "safe";
+	aspm-no-l0s;
+	status = "okay";
+};
+
+/* The 2.4 GHz radio in the SoC */
+&wlan0 {
+	status = "okay";
+};
+
+&usb_phy {
+	/* The power switch is on with a low level, overcurrent is active low */
+	brcm,ipp = <1>;
+	brcm,ioc = <1>;
+	status = "okay";
+};
+
+&ehci {
+	status = "okay";
+};
+
+&ohci {
+	status = "okay";
+};
+
+&xhci {
+	status = "okay";
+};
+
+&nand_controller {
+	status = "okay";
+};
+
+/*
+ * Macronix MX30LF2G189C. The vendor's kernel keeps its bad block table in the last
+ * blocks. Without nand-on-flash-bbt Linux reads the marks of the blocks and
+ * writes no table of its own.
+ */
+&nandcs {
+	nand-ecc-strength = <4>;
+	nand-ecc-step-size = <512>;
+	brcm,nand-oob-sector-size = <16>;
+
+	partitions {
+		compatible = "fixed-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		partition@0 {
+			label = "cferom";
+			reg = <0x0000000 0x0100000>;
+			read-only;
+
+			nvmem-layout {
+				compatible = "fixed-layout";
+				#address-cells = <1>;
+				#size-cells = <1>;
+
+				/* CFE NVRAM_DATA (0x10580) ucaBaseMacAddr */
+				base_mac_addr: mac@106a0 {
+					reg = <0x106a0 0x6>;
+				};
+			};
+		};
+
+		partition@100000 {
+			label = "image";
+			reg = <0x0100000 0x5f00000>;
+			read-only;
+		};
+
+		partition@6000000 {
+			label = "image_update";
+			reg = <0x6000000 0x5f00000>;
+			read-only;
+		};
+
+		partition@bf00000 {
+			label = "misc1";
+			reg = <0xbf00000 0x0800000>;
+			read-only;
+		};
+
+		partition@c700000 {
+			label = "misc2";
+			reg = <0xc700000 0x2f00000>;
+			read-only;
+		};
+
+		partition@f600000 {
+			label = "misc3";
+			reg = <0xf600000 0x0100000>;
+			read-only;
+		};
+
+		partition@f700000 {
+			label = "data";
+			reg = <0xf700000 0x0800000>;
+			read-only;
+		};
+	};
+};

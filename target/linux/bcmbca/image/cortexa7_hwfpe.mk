@@ -84,3 +84,20 @@ define Device/tplink_archer-gx90-v1
 	kmod-usb-ledtrig-usbport wireless-regdb wpad-mbedtls
 endef
 TARGET_DEVICES += tplink_archer-gx90-v1
+
+# Also the RT-AX58U v1. Only an image for RAM, not tried on a router yet. It needs no
+# vendor files: Wi-Fi is not in it.
+define Device/asus_rt-ax3000
+  $(Device/tplink-bca)
+  SOC := bcm6750
+  DEVICE_VENDOR := ASUS
+  DEVICE_MODEL := RT-AX3000
+  DEVICE_ALT0_VENDOR := ASUS
+  DEVICE_ALT0_MODEL := RT-AX58U
+  DEVICE_ALT0_VARIANT := v1
+  KERNEL := kernel-bin
+  IMAGES :=
+  DEVICE_PACKAGES := kmod-nft-offload kmod-usb-ohci kmod-usb2 kmod-usb3 \
+	kmod-usb-ledtrig-usbport
+endef
+TARGET_DEVICES += asus_rt-ax3000
