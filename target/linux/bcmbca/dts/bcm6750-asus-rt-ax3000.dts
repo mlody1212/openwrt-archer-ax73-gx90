@@ -5,8 +5,8 @@
  * 2.4 GHz.
  *
  * From the board table 96750REF4 (boardparms_63178.c) in ASUS's GPL code and the
- * boot log of a router. Not tried on one yet, so nothing here may write to the
- * flash.
+ * boot log of a router. It has only run from RAM so far, on an RT-AX58U v1, so
+ * nothing here may write to the flash.
  */
 
 /dts-v1/;
@@ -196,6 +196,7 @@
 };
 
 &nand_controller {
+	brcm,wp-not-connected;
 	status = "okay";
 };
 
