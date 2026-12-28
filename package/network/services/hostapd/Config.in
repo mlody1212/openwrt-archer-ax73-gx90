@@ -31,12 +31,16 @@ config WPA_WOLFSSL
 	select WOLFSSL_HAS_SESSION_TICKET
 	select WOLFSSL_HAS_WPAS
 
+# The bcmbca/cortexa7_hwfpe kernel has the driver of the 802.11ax radio built in,
+# so there is no kmod package that selects these two
 config DRIVER_11AC_SUPPORT
 	bool
+	default y if TARGET_bcmbca_cortexa7_hwfpe
 	default n
 
 config DRIVER_11AX_SUPPORT
 	bool
+	default y if TARGET_bcmbca_cortexa7_hwfpe
 	default n
 	select WPA_MBO_SUPPORT
 
