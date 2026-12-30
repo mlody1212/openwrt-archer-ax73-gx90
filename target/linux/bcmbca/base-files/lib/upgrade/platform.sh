@@ -52,6 +52,10 @@ platform_check_image() {
 		bcmbca_slot_check_image "$@"
 		return
 		;;
+	buffalo,wsr-5400ax6)
+		buffalo_wsr_check_image "$@"
+		return
+		;;
 	tplink,archer-ax73-v1)
 		tplink_check_image "$1" sysupgrade-tplink_archer-ax73-v1
 		return
@@ -100,6 +104,10 @@ platform_do_upgrade() {
 	case "$(board_name)" in
 	asus,rt-ax55)
 		bcmbca_slot_upgrade "$1"
+		return
+		;;
+	buffalo,wsr-5400ax6)
+		buffalo_wsr_upgrade "$1"
 		return
 		;;
 	tplink,archer-ax73-v1)

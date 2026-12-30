@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: ikegawa-koshi <ikegawa.koshi@gmail.com>
+Subject: [PATCH] dt-bindings: arm: bcmbca: Add Buffalo WSR-5400AX6
+
+Document the compatible string for the Buffalo WSR-5400AX6 wireless router,
+which uses the BCM6750 (a BCM63178 family SoC).
+
+Assisted-by: claude-code:claude-fable-5-2
+---
+ .../devicetree/bindings/arm/bcm/brcm,bcmbca.yaml          | 8 ++++++++
+ 1 file changed, 8 insertions(+)
+
+--- a/Documentation/devicetree/bindings/arm/bcm/brcm,bcmbca.yaml
++++ b/Documentation/devicetree/bindings/arm/bcm/brcm,bcmbca.yaml
+@@ -98,6 +98,14 @@ properties:
+           - const: brcm,bcm63178
+           - const: brcm,bcmbca
+ 
++      - description: BCM6750 based boards
++        items:
++          - enum:
++              - buffalo,wsr-5400ax6
++          - const: brcm,bcm6750
++          - const: brcm,bcm63178
++          - const: brcm,bcmbca
++
+       - description: BCM6755 based boards
+         items:
+           - enum:

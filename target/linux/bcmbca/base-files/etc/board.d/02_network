@@ -9,7 +9,8 @@
 board_config_update
 
 case "$(board_name)" in
-asus,rt-ax55)
+asus,rt-ax55|\
+buffalo,wsr-5400ax6)
 	ucidef_set_interfaces_lan_wan "lan1 lan2 lan3 lan4" "wan"
 	;;
 genexis,xg6846b)

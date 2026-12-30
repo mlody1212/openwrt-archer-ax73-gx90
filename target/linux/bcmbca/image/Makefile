@@ -39,10 +39,12 @@ define Build/cfe-bootfs
 		--cferam $(CFE_RAM_FILE) --cferam-sha256 $(CFE_RAM_SHA256) -o $@
 endef
 
-# Raw pureUBI image of one firmware slot (uncommitted METADATA)
+# Raw pureUBI image of one firmware slot (uncommitted METADATA, or none
+# with the argument "empty-metadata")
 define Build/cfe-ubi
 	$(CFE_IMAGE) slot-ubi --bootfs $(IMAGE_KERNEL) --rootfs $(IMAGE_ROOTFS) \
-		--peb-size $(BLOCKSIZE:%k=%KiB) --page-size $(PAGESIZE) -o $@
+		--peb-size $(BLOCKSIZE:%k=%KiB) --page-size $(PAGESIZE) \
+		$(if $(1),--$(1)) -o $@
 endef
 
 # WFI tag for CFE rescue (TFTP and web) and the stock web UI
@@ -72,6 +74,15 @@ define Build/cfe-ram-elf
 		--dtb $(KDIR)/image-$(DEVICE_DTS).dtb \
 		--initrd $(KDIR)/initrd$(if $(TARGET_PER_DEVICE_ROOTFS),.$(ROOTFS_ID/$(DEVICE_NAME))).cpio$(strip $(call Build/initrd_compression)) \
 		-o $@
+endef
+
+# The three files that the CFE of Buffalo loads by TFTP when the AOSS button is
+# held at power-on, in a tar
+define Build/cfe-aoss
+	$(CFE_IMAGE) aoss --kernel $@ --dtb $(KDIR)/image-$(DEVICE_DTS).dtb \
+		--initrd $(KDIR)/initrd$(if $(TARGET_PER_DEVICE_ROOTFS),.$(ROOTFS_ID/$(DEVICE_NAME))).cpio$(strip $(call Build/initrd_compression)) \
+		--name $(1) -o $@.new
+	mv $@.new $@
 endef
 
 define Device/Default

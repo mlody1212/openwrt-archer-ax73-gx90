@@ -1,0 +1,161 @@
+// SPDX-License-Identifier: GPL-2.0-or-later OR MIT
+
+/dts-v1/;
+
+#include "bcm6750.dtsi"
+
+/ {
+	model = "Buffalo WSR-5400AX6";
+	compatible = "buffalo,wsr-5400ax6", "brcm,bcm6750", "brcm,bcm63178", "brcm,bcmbca";
+
+	aliases {
+		serial0 = &uart0;
+		ethernet0 = &sysport0;
+	};
+
+	/*
+	 * CFE loads this DTB from the boot file volume of the firmware slot and
+	 * adds brcm_blparms, which tells the slot it has booted.
+	 */
+	chosen {
+		stdout-path = "serial0:115200n8";
+	};
+
+	memory@0 {
+		device_type = "memory";
+		reg = <0x00000000 0x20000000>;
+	};
+
+	/* As in the BCM47622, see refclk50mhz there. The driver assumes 27 MHz. */
+	wdt_clk: wdt-clk {
+		compatible = "fixed-clock";
+		#clock-cells = <0>;
+		clock-frequency = <50000000>;
+	};
+};
+
+&sysport0 {
+	nvmem-cells = <&base_mac_addr>;
+	nvmem-cell-names = "mac-address";
+	status = "okay";
+};
+
+&sf2_mdio {
+	status = "okay";
+};
+
+&sf2 {
+	status = "okay";
+};
+
+/* Ports 0 to 3 are labelled LAN4 to LAN1 on the case. */
+&sf2_port0 {
+	label = "lan4";
+};
+
+&sf2_port1 {
+	label = "lan3";
+};
+
+&sf2_port2 {
+	label = "lan2";
+};
+
+&sf2_port3 {
+	label = "lan1";
+};
+
+&sf2_port4 {
+	label = "wan";
+};
+
+&{/bus@ff800000/watchdog@480} {
+	clocks = <&wdt_clk>;
+};
+
+/* CFE may leave the RNG locked to the secure world. */
+&{/bus@ff800000/rng@b80} {
+	status = "disabled";
+};
+
+&uart0 {
+	status = "okay";
+};
+
+&nand_controller {
+	/*
+	 * The #WP pin seems not to be wired to the chip: with the pin asserted
+	 * the chip still reports "not protected" ("nand #WP expected on" in the
+	 * log). Going by the driver, it would then wait for a timeout around
+	 * every page write and block erase.
+	 */
+	brcm,wp-not-connected;
+	status = "okay";
+};
+
+&nandcs {
+	brcm,nand-ecc-use-strap;
+
+	partitions {
+		compatible = "brcm,bcm4908-partitions";
+		#address-cells = <1>;
+		#size-cells = <1>;
+
+		partition@0 {
+			label = "cferom";
+			reg = <0x0000000 0x0100000>;
+			read-only;
+
+			nvmem-layout {
+				compatible = "fixed-layout";
+				#address-cells = <1>;
+				#size-cells = <1>;
+
+				/* CFE NVRAM_DATA (0x10580) ucaBaseMacAddr */
+				base_mac_addr: mac@106a0 {
+					reg = <0x106a0 0x6>;
+				};
+			};
+		};
+
+		/*
+		 * Two pureUBI firmware slots. OpenWrt lives in the first one,
+		 * which the parser names "firmware", with the sequence number
+		 * of the second one.
+		 */
+		partition@100000 {
+			compatible = "brcm,bcm4908-firmware";
+			reg = <0x0100000 0x7600000>;
+		};
+
+		/*
+		 * The stock firmware stays here, see lib/upgrade/buffalo.sh.
+		 */
+		partition@7700000 {
+			label = "stock";
+			reg = <0x7700000 0x7600000>;
+			read-only;
+		};
+
+		/* Of the stock firmware. misc1 has the calibration data of the radios. */
+		partition@ed00000 {
+			label = "misc1";
+			reg = <0xed00000 0x0800000>;
+			read-only;
+		};
+
+		partition@f500000 {
+			label = "misc2";
+			reg = <0xf500000 0x0200000>;
+			read-only;
+		};
+
+		partition@f700000 {
+			label = "buffalo-data";
+			reg = <0xf700000 0x0800000>;
+			read-only;
+		};
+
+		/* 0xff00000-0x10000000: not touched */
+	};
+};

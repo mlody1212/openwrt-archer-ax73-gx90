@@ -84,3 +84,26 @@ define Device/tplink_archer-gx90-v1
 	kmod-usb-ledtrig-usbport wireless-regdb wpad-mbedtls
 endef
 TARGET_DEVICES += tplink_archer-gx90-v1
+
+define Device/buffalo_wsr-5400ax6
+  $(Device/bcm6755)
+  SOC := bcm6750
+  KERNEL_DEPENDS = $$(wildcard ../dts/$$(DEVICE_DTS).dts ../dts/*.dtsi) $$(CFE_RAM_FILE) $(CFE_IMAGE)
+  CFE_DTB_NAME := 963178.dtb
+  DEVICE_VENDOR := Buffalo
+  DEVICE_MODEL := WSR-5400AX6
+  # Started from RAM first, sysupgrade installs from there
+  KERNEL_INITRAMFS := kernel-bin | cfe-aoss WSR-5400AX6
+  KERNEL_INITRAMFS_SUFFIX := -aoss.tar
+  # flash_erase, for sysupgrade
+  DEVICE_PACKAGES := nand-utils
+  # cferam.000 of the stock firmware 1.09
+  CFE_RAM_SHA256 := ddfb32737997506d429fac15bdf9abe825edbbe2322a72b290db30d5df0ef109
+  # CFE rescue is not tested on this board
+  IMAGES := sysupgrade.bin
+  # No sequence number: sysupgrade copies that of the stock firmware
+  IMAGE/sysupgrade.bin := cfe-ubi empty-metadata | append-metadata | check-size
+  # Leaves 64 of the 944 blocks of the firmware slot to UBI and to bad blocks
+  IMAGE_SIZE := 112640k
+endef
+TARGET_DEVICES += buffalo_wsr-5400ax6
