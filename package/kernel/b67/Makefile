@@ -28,8 +28,10 @@ define KernelPackage/b67
   SUBMENU:=Wireless Drivers
   TITLE:=Radios inside the BCM6750 and BCM6755 (b67)
   URL:=https://github.com/aleferri/b43-next
-  DEPENDS:=@TARGET_bcmbca_cortexa7_hwfpe +b67-firmware +kmod-crypto-cmac \
-	+kmod-lib-cordic +@DRIVER_11AX_SUPPORT
+  DEPENDS:=@TARGET_bcmbca_cortexa7_hwfpe +kmod-crypto-cmac \
+	+kmod-lib-cordic +@DRIVER_11AX_SUPPORT \
+	+TARGET_bcmbca_cortexa7_hwfpe_DEVICE_asus_rt-ax3000:b67-fwcutter \
+	+!TARGET_bcmbca_cortexa7_hwfpe_DEVICE_asus_rt-ax3000:b67-firmware
   CONFLICTS:=kmod-mac80211
   KCONFIG:=CONFIG_MAC80211 \
 	CONFIG_MAC80211_RC_MINSTREL=y \
